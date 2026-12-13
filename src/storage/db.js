@@ -1,10 +1,10 @@
 // Minimal IndexedDB key-value wrapper. Stores: grounds, matches (used from Milestone 5+).
-const NAME = 'umpire-ai', STORES = ['grounds', 'matches'];
+const NAME = 'umpire-ai', STORES = ['grounds', 'matches', 'models'];
 let dbp;
 function open() {
   return dbp ??= new Promise((res, rej) => {
-    const r = indexedDB.open(NAME, 1);
-    r.onupgradeneeded = () => STORES.forEach(s => r.result.createObjectStore(s, { keyPath: 'id' }));
+    const r = indexedDB.open(NAME, 2);
+    r.onupgradeneeded = () => STORES.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }

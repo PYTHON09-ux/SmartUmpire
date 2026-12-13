@@ -19,3 +19,6 @@ nav{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px
 .panel.side{position:absolute;top:48px;right:12px;width:min(320px,45vw);max-height:calc(100% - 64px);overflow:auto;background:rgba(22,32,27,.94);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .bar{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .badge{margin-left:auto;background:rgba(14,20,17,.85);padding:6px 12px;border-radius:20px;font-size:.8rem;color:var(--mute)}
+.hud{position:absolute;top:calc(44px + env(safe-area-inset-top));left:12px;background:rgba(14,20,17,.82);padding:8px 12px;border-radius:12px;font-size:.85rem;max-width:min(560px,70vw)}
+.demo{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--bad);color:#000;font-weight:800;padding:4px 14px;border-radius:20px;font-size:.85rem}
+.filebtn{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:10px;background:var(--ball);color:#0e1411;font-weight:700;cursor:pointer}

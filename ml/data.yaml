@@ -1,0 +1,5 @@
+path: ./dataset
+train: images/train
+val: images/val
+test: images/test
+names: {0: tennis_ball, 1: cricket_bat, 2: batsman, 3: stump, 4: bail, 5: wicketkeeper}

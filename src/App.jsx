@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Ground from './pages/Ground.jsx';
 import Calibrate from './pages/Calibrate.jsx';
 import Live from './pages/Live.jsx';
+import Settings from './pages/Settings.jsx';
 import { dbAll, dbPut } from './storage/db.js';
 import { newGroundConfig } from './ground/GroundConfig.js';
 
@@ -18,6 +19,7 @@ export default function App() {
   if (!ready) return <div className="page">Loading…</div>;
   if (page === 'calibrate') return <Calibrate ground={ground} update={update} go={setPage} />;
   if (page === 'live') return <Live ground={ground} go={setPage} />;
+  if (page === 'settings') return <><Nav go={setPage} /><Settings /></>;
   if (page === 'ground') return <><Nav go={setPage} /><Ground {...{ grounds, setGrounds, activeId, setActiveId }} go={setPage} /></>;
   return (
     <><Nav go={setPage} />
@@ -29,8 +31,8 @@ export default function App() {
           <button onClick={() => setPage('calibrate')} disabled={!ground}>2. Calibrate the camera</button>
           <button onClick={() => setPage('live')} disabled={!ground?.calibration}>3. Open umpire view</button>
         </div>
-        <p className="muted">Active ground: {ground?.name} {ground?.calibration ? '(calibrated)' : '(not calibrated)'}. Ball, bat and wicket detection arrive in later milestones.</p>
+        <p className="muted">Active ground: {ground?.name} {ground?.calibration ? '(calibrated)' : '(not calibrated)'}. Ball detection needs a trained model (Models page); demo mode shows the tracker without one.</p>
       </section></>
   );
 }
-const Nav = ({ go }) => <nav><b onClick={() => go('home')}>Umpire AI</b><button className="ghost" onClick={() => go('ground')}>Grounds</button></nav>;
+const Nav = ({ go }) => <nav><b onClick={() => go('home')}>Umpire AI</b><button className="ghost" onClick={() => go('ground')}>Grounds</button><button className="ghost" onClick={() => go('settings')}>Models</button></nav>;

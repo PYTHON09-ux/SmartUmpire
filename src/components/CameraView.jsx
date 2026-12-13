@@ -4,7 +4,7 @@ import { CameraManager, monitorVideoFps } from '../camera/CameraManager.js';
 /** Video + aligned overlay canvas. `draw(ctx, rect)` receives the on-screen rectangle that the
  *  video content occupies (object-fit: contain), so overlays stay aligned on resize/rotation.
  *  Points are exchanged with the parent as NORMALISED video coordinates (0..1). */
-export default function CameraView({ draw, onTap, onInfo, deviceId, children }) {
+export default function CameraView({ draw, onTap, onInfo, onVideo, deviceId, children }) {
   const videoRef = useRef(), canvasRef = useRef(), camRef = useRef(new CameraManager());
   const rectRef = useRef({ x: 0, y: 0, w: 1, h: 1 });
   const drawRef = useRef(draw); drawRef.current = draw;
@@ -15,7 +15,7 @@ export default function CameraView({ draw, onTap, onInfo, deviceId, children }) 
     setStatus('starting'); setError('');
     try {
       const i = await camRef.current.start({ deviceId });
-      const v = videoRef.current; v.srcObject = camRef.current.stream; await v.play();
+      const v = videoRef.current; onVideo?.(v); v.srcObject = camRef.current.stream; await v.play();
       setInfo(i); onInfo?.(i); setStatus('live');
     } catch (e) { setError(e.message); setStatus('error'); }
   }, [deviceId]);
