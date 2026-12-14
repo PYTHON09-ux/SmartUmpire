@@ -9,7 +9,7 @@ import { CLASSES } from './classes.js';
  *  process fewer frames). Pose (MediaPipe) is optional and throttled. Trackers run on results. */
 export class VisionPipeline {
   constructor() {
-    this.worker = null; this.busy = false; this.ready = false; this.error = null; this.pose = null; this.lastPose = 0;
+    this.worker = null; this.busy = false; this.ready = false; this.error = null; this.pose = null; this.lastPose = 0; this.lastInfer = 0; this.inferEvery = 0; this.poseEvery = 100; this.onFrame = null;
     this.ball = new BallTracker(); this.bat = new BatTracker(); this.wicket = new WicketMonitor(); this.batsman = new BatsmanTracker();
     this.ctx = { strikerPt: null, mapper: null }; this.dets = []; this.stats = { fps: 0, ms: 0, poseMs: 0 }; this._n = 0; this._t0 = performance.now();
     this.track = this.ball.snapshot(); this.batSnap = this.bat.snapshot(); this.wicketSnap = this.wicket.snapshot();
@@ -38,16 +38,18 @@ export class VisionPipeline {
     this.track = this.ball.update(by('tennis_ball'), m.t);
     this.batSnap = this.bat.update(by('cricket_bat'), m.t, this.batsman.latest?.present ? this.batsman.latest.wristMid : null);
     this.wicketSnap = this.wicket.update(by('stump'), by('bail'), m.t);
+    this.onFrame?.(m.t);
   }
   async process(video) {
     if (!video.videoWidth) return;
     const t = performance.now() / 1000;
-    if (this.pose && (t - this.lastPose) > 0.1) { // ~10 Hz pose
+    if (this.pose && (t - this.lastPose) * 1000 >= this.poseEvery) { // ~10 Hz pose
       this.lastPose = t; const t0 = performance.now();
       try { this.batsman.update(this.pose.detect(video, t), t, this.ctx.strikerPt, this.ctx.mapper); } catch (e) { this.error = `Pose: ${e.message}`; }
       this.stats.poseMs = performance.now() - t0;
     }
-    if (!this.ready || this.busy) return;
+    if (!this.ready || this.busy || performance.now() - this.lastInfer < this.inferEvery) return;
+    this.lastInfer = performance.now();
     this.busy = true; const bmp = await createImageBitmap(video);
     this.worker.postMessage({ type: 'frame', bitmap: bmp, t }, [bmp]);
   }

@@ -1,9 +1,9 @@
 // Minimal IndexedDB key-value wrapper. Stores: grounds, matches (used from Milestone 5+).
-const NAME = 'umpire-ai', STORES = ['grounds', 'matches', 'models'];
+const NAME = 'umpire-ai', STORES = ['grounds', 'matches', 'models', 'incidents', 'clips'];
 let dbp;
 function open() {
   return dbp ??= new Promise((res, rej) => {
-    const r = indexedDB.open(NAME, 2);
+    const r = indexedDB.open(NAME, 3);
     r.onupgradeneeded = () => STORES.forEach(s => { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); });
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
@@ -15,3 +15,4 @@ const tx = async (store, mode, fn) => {
 export const dbAll = s => tx(s, 'readonly', o => o.getAll());
 export const dbPut = (s, v) => tx(s, 'readwrite', o => o.put(v));
 export const dbDelete = (s, id) => tx(s, 'readwrite', o => o.delete(id));
+export const dbGet = (s, id) => tx(s, 'readonly', o => o.get(id));

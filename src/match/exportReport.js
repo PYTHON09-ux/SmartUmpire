@@ -1,0 +1,9 @@
+const dl = (name, type, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+const row = (m, i) => ({ delivery: i.delivery, type: i.type, suggestion: i.suggestion, confidence: (i.confidence ?? 0).toFixed(2), decision: i.decision?.value ?? 'pending', overridden: i.decision ? i.decision.overridden : '', note: i.decision?.note ?? '', time: new Date(i.createdAt).toISOString() });
+export function exportJSON(match, incidents) { dl(`${match.name}.json`, 'application/json', JSON.stringify({ match, incidents: incidents.map(({ track, ...r }) => r) }, null, 2)); }
+export function exportCSV(match, incidents) { const rows = incidents.map(i => row(match, i)), keys = Object.keys(rows[0] ?? { delivery: '' }); dl(`${match.name}.csv`, 'text/csv', [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k]).replaceAll('"', '""')}"`).join(','))].join('\n')); }
+export function exportHTML(match, incidents) {
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const rows = incidents.map(i => row(match, i)).map(r => `<tr>${Object.values(r).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('');
+  dl(`${match.name}.html`, 'text/html', `<!doctype html><meta charset=utf-8><title>${esc(match.name)}</title><style>body{font:14px system-ui;margin:2em}td,th{border:1px solid #999;padding:4px 8px}</style><h1>${esc(match.tournament)} ${esc(match.name)}</h1><p>${esc(match.teamA)} v ${esc(match.teamB)} · ${match.deliveries.length} deliveries · AI suggestions are advisory; the umpire's decision is final.</p><table><tr><th>Delivery<th>Type<th>AI suggestion<th>Confidence<th>Decision<th>Overridden<th>Note<th>Time</tr>${rows}</table>`);
+}

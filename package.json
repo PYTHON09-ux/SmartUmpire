@@ -7,7 +7,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "test": "node --test src/ground/homography.test.js src/vision/vision.test.js src/vision/vision4.test.js",
+    "test": "node --test src/ground/homography.test.js src/vision/vision.test.js src/vision/vision4.test.js src/rules/rules.test.js src/match/match.test.js",
     "postinstall": "node scripts/copy-ort.js"
   },
   "dependencies": {
