@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import ClipPlayer from '../components/ClipPlayer.jsx';
 import { drawReconstruction } from '../replay/AnimationRenderer.js';
 import { dbGet, dbPut } from '../storage/db.js';
+import { session } from '../link/session.js';
 
 const OPTS = { 'run-out': ['out', 'not-out', 'inconclusive'], stumping: ['out', 'not-out', 'inconclusive'], 'above-waist-no-ball': ['no-ball', 'legal', 'inconclusive'], wide: ['wide', 'legal', 'inconclusive'] };
 const ALL = ['out', 'not-out', 'no-ball', 'legal', 'wide', 'inconclusive'], LABEL = { out: 'Out', 'not-out': 'Not out', 'no-ball': 'No-ball', legal: 'Legal delivery', wide: 'Wide', inconclusive: 'Inconclusive' };
@@ -13,7 +14,7 @@ export default function Review({ id, go }) {
   useEffect(() => { if (!inc || !cv.current) return; const c = cv.current, d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); drawReconstruction(x, w, h, inc, T); }, [inc, T]);
   if (!inc) return <div className="page">Loading…</div>;
   const a = inc.analysis, opts = OPTS[inc.type] ?? ALL;
-  const decide = async v => { const d = { value: v, note, at: Date.now(), aiSuggestion: inc.suggestion, overridden: AGREE[inc.suggestion] ? AGREE[inc.suggestion] !== v : null }; const n = { ...inc, decision: d }; await dbPut('incidents', n); setInc(n); };
+  const decide = async v => { const d = { value: v, note, at: Date.now(), aiSuggestion: inc.suggestion, overridden: AGREE[inc.suggestion] ? AGREE[inc.suggestion] !== v : null }; const n = { ...inc, decision: d }; await dbPut('incidents', n); setInc(n); if (session.role === 'admin' && session.connected) session.link.send({ t: 'decision', id: inc.id, decision: d }); };
   return (
     <div className="review">
       <header><button className="ghost" onClick={() => go('history')}>Back</button><div><h2>INCIDENT DETECTED</h2><span className="muted">{inc.type.replaceAll('-', ' ')} · delivery {inc.delivery || '–'} · {new Date(inc.createdAt).toLocaleTimeString()}</span></div>
